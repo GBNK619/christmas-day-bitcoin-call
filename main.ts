@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,3 +8,12 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? join(dirname(fileURLToPath(impo
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'entry.txt'), ENTRY_TEXT, 'utf8');
 
+// Read-back validation: confirm the written file is exactly the entry text.
+const written = readFileSync(join(outDir, 'entry.txt'), 'utf8');
+if (written.length !== 676) {
+  throw new Error(`entry.txt length ${written.length}, expected 676`);
+}
+if (written !== ENTRY_TEXT) {
+  throw new Error('entry.txt content does not match the expected entry text');
+}
+console.log(`Wrote entry.txt (${ENTRY_TEXT.length} chars) to ${outDir}`);
